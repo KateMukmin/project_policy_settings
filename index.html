@@ -1,0 +1,446 @@
+import React, { useState } from 'react';
+import { Building2, Users, AlertCircle, CheckCircle } from 'lucide-react';
+
+export default function PolicySelectionScenarios() {
+  const [currentScenario, setCurrentScenario] = useState(1);
+  const [selections, setSelections] = useState({
+    scenario1: 'applyAll',
+    scenario2: 'applyAll',
+    scenario3: 'choose',
+    scenario4: 'applyAll',
+    selectedCompany: ''
+  });
+
+  const scenarios = [
+    {
+      id: 1,
+      title: 'Multiple GCs with Policies (No PO Policy)',
+      companies: [
+        { name: 'ABC Construction', role: 'GC', hasPolicy: true },
+        { name: 'BuildRight Partners', role: 'GC', hasPolicy: true },
+        { name: 'Metro Transit Authority', role: 'PO', hasPolicy: false }
+      ]
+    },
+    {
+      id: 2,
+      title: 'One GC with Policy, Other GCs Without (No PO Policy)',
+      companies: [
+        { name: 'ABC Construction', role: 'GC', hasPolicy: true },
+        { name: 'BuildRight Partners', role: 'GC', hasPolicy: false },
+        { name: 'XYZ Builders', role: 'GC', hasPolicy: false },
+        { name: 'Metro Transit Authority', role: 'PO', hasPolicy: false }
+      ]
+    },
+    {
+      id: 3,
+      title: 'One GC with Policy + PO with Policy',
+      companies: [
+        { name: 'ABC Construction', role: 'GC', hasPolicy: true },
+        { name: 'Metro Transit Authority', role: 'PO', hasPolicy: true }
+      ]
+    },
+    {
+      id: 4,
+      title: 'Multiple GCs with Policies + PO with Policy',
+      companies: [
+        { name: 'ABC Construction', role: 'GC', hasPolicy: true },
+        { name: 'BuildRight Partners', role: 'GC', hasPolicy: true },
+        { name: 'Metro Transit Authority', role: 'PO', hasPolicy: true }
+      ]
+    }
+  ];
+
+  const currentScenarioData = scenarios[currentScenario - 1];
+  const companiesWithPolicies = currentScenarioData.companies.filter(c => c.hasPolicy);
+
+  const handleSelection = (field, value) => {
+    setSelections({ ...selections, [field]: value });
+  };
+
+  const renderScenario1 = () => (
+    <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
+        <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+        <p className="text-sm text-blue-900">
+          Multiple General Contractors have drug testing policies. Choose how to apply them.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario1"
+            value="applyAll"
+            checked={selections.scenario1 === 'applyAll'}
+            onChange={(e) => handleSelection('scenario1', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Apply all GC policies to all workers</span>
+            <p className="text-sm text-gray-600 mt-1">
+              All workers on this project must comply with drug testing policies from all General Contractors, regardless of their sponsor company.
+            </p>
+          </div>
+        </label>
+
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario1"
+            value="choose"
+            checked={selections.scenario1 === 'choose'}
+            onChange={(e) => handleSelection('scenario1', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Choose one policy to apply to all companies</span>
+            <p className="text-sm text-gray-600 mt-1">
+              Select which GC's policy will be used for all workers on this project.
+            </p>
+            
+            {selections.scenario1 === 'choose' && (
+              <div className="mt-3 ml-1">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Select Company:</label>
+                <select 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  value={selections.selectedCompany}
+                  onChange={(e) => handleSelection('selectedCompany', e.target.value)}
+                >
+                  <option value="">Choose a company...</option>
+                  {companiesWithPolicies.map((company, idx) => (
+                    <option key={idx} value={company.name}>{company.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        </label>
+
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario1"
+            value="sponsored"
+            checked={selections.scenario1 === 'sponsored'}
+            onChange={(e) => handleSelection('scenario1', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Apply each GC's policy only to their sponsored companies</span>
+            <p className="text-sm text-gray-600 mt-1">
+              Each GC's drug testing policy applies only to workers from companies they sponsor.
+            </p>
+          </div>
+        </label>
+      </div>
+    </div>
+  );
+
+  const renderScenario2 = () => (
+    <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
+        <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+        <p className="text-sm text-blue-900">
+          Only one General Contractor has a drug testing policy. Choose how to apply it.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario2"
+            value="applyAll"
+            checked={selections.scenario2 === 'applyAll'}
+            onChange={(e) => handleSelection('scenario2', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Apply existing policy to all companies</span>
+            <p className="text-sm text-gray-600 mt-1">
+              {companiesWithPolicies[0]?.name}'s drug testing policy will apply to all workers on this project, regardless of sponsor company.
+            </p>
+          </div>
+        </label>
+
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario2"
+            value="sponsored"
+            checked={selections.scenario2 === 'sponsored'}
+            onChange={(e) => handleSelection('scenario2', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Apply existing policy only to sponsored companies</span>
+            <p className="text-sm text-gray-600 mt-1">
+              {companiesWithPolicies[0]?.name}'s policy applies only to workers from companies they sponsor. Other GCs' workers follow no specific policy.
+            </p>
+          </div>
+        </label>
+      </div>
+    </div>
+  );
+
+  const renderScenario3 = () => (
+    <div className="space-y-4">
+      <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 flex gap-3">
+        <AlertCircle className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+        <p className="text-sm text-purple-900">
+          Both the Project Owner and a General Contractor have drug testing policies. Choose how to apply them.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario3"
+            value="choose"
+            checked={selections.scenario3 === 'choose'}
+            onChange={(e) => handleSelection('scenario3', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Choose one policy to apply to all companies</span>
+            <p className="text-sm text-gray-600 mt-1">
+              Select whether the PO or GC policy will be used for all workers on this project.
+            </p>
+            
+            {selections.scenario3 === 'choose' && (
+              <div className="mt-3 ml-1">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Select Company:</label>
+                <select 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  value={selections.selectedCompany}
+                  onChange={(e) => handleSelection('selectedCompany', e.target.value)}
+                >
+                  <option value="">Choose a company...</option>
+                  {companiesWithPolicies.map((company, idx) => (
+                    <option key={idx} value={company.name}>
+                      {company.name} ({company.role})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        </label>
+
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario3"
+            value="applyAll"
+            checked={selections.scenario3 === 'applyAll'}
+            onChange={(e) => handleSelection('scenario3', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Apply all policies to all companies</span>
+            <p className="text-sm text-gray-600 mt-1">
+              All workers must comply with both the PO and GC drug testing policies. The most restrictive rules will apply.
+            </p>
+          </div>
+        </label>
+      </div>
+    </div>
+  );
+
+  const renderScenario4 = () => (
+    <div className="space-y-4">
+      <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 flex gap-3">
+        <AlertCircle className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+        <p className="text-sm text-purple-900">
+          The Project Owner and multiple General Contractors have drug testing policies. Choose how to apply them.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario4"
+            value="applyAll"
+            checked={selections.scenario4 === 'applyAll'}
+            onChange={(e) => handleSelection('scenario4', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Apply all policies to all workers</span>
+            <p className="text-sm text-gray-600 mt-1">
+              All workers on this project must comply with drug testing policies from the PO and all GCs, regardless of sponsor company. The most restrictive rules will apply.
+            </p>
+          </div>
+        </label>
+
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario4"
+            value="choose"
+            checked={selections.scenario4 === 'choose'}
+            onChange={(e) => handleSelection('scenario4', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Choose one policy to apply to all companies</span>
+            <p className="text-sm text-gray-600 mt-1">
+              Select which company's policy will be used for all workers on this project.
+            </p>
+            
+            {selections.scenario4 === 'choose' && (
+              <div className="mt-3 ml-1">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Select Company:</label>
+                <select 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  value={selections.selectedCompany}
+                  onChange={(e) => handleSelection('selectedCompany', e.target.value)}
+                >
+                  <option value="">Choose a company...</option>
+                  {companiesWithPolicies.map((company, idx) => (
+                    <option key={idx} value={company.name}>
+                      {company.name} ({company.role})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        </label>
+
+        <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
+          <input
+            type="radio"
+            name="scenario4"
+            value="sponsored"
+            checked={selections.scenario4 === 'sponsored'}
+            onChange={(e) => handleSelection('scenario4', e.target.value)}
+            className="mt-1 w-4 h-4 text-blue-600"
+          />
+          <div className="flex-1">
+            <span className="font-medium text-gray-900">Apply each policy only to sponsored companies</span>
+            <p className="text-sm text-gray-600 mt-1">
+              Each company's drug testing policy applies only to workers from companies they sponsor.
+            </p>
+          </div>
+        </label>
+      </div>
+    </div>
+  );
+
+  const renderScenarioContent = () => {
+    switch(currentScenario) {
+      case 1: return renderScenario1();
+      case 2: return renderScenario2();
+      case 3: return renderScenario3();
+      case 4: return renderScenario4();
+      default: return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+          <h1 className="text-2xl font-semibold text-gray-900 mb-2">Drug Testing Policy Configuration</h1>
+          <p className="text-gray-600">Metro Station Expansion Project</p>
+        </div>
+
+        {/* Scenario Selector */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+          <h2 className="text-sm font-medium text-gray-700 mb-3">Select Scenario to View:</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {scenarios.map((scenario) => (
+              <button
+                key={scenario.id}
+                onClick={() => setCurrentScenario(scenario.id)}
+                className={`p-4 rounded-lg border-2 text-left transition-all ${
+                  currentScenario === scenario.id
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-gray-200 hover:border-gray-300 bg-white'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                    currentScenario === scenario.id
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-gray-200 text-gray-600'
+                  }`}>
+                    {scenario.id}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-gray-900 text-sm mb-2">{scenario.title}</h3>
+                    <div className="flex flex-wrap gap-1">
+                      {scenario.companies.map((company, idx) => (
+                        <span
+                          key={idx}
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${
+                            company.hasPolicy
+                              ? company.role === 'PO'
+                                ? 'bg-purple-100 text-purple-700'
+                                : 'bg-blue-100 text-blue-700'
+                              : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {company.role} {company.hasPolicy && '✓'}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Companies Overview */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Companies on This Project</h2>
+          <div className="space-y-2">
+            {currentScenarioData.companies.map((company, idx) => (
+              <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <Building2 className="w-5 h-5 text-gray-600" />
+                  <div>
+                    <span className="font-medium text-gray-900">{company.name}</span>
+                    <span className="text-sm text-gray-600 ml-2">({company.role})</span>
+                  </div>
+                </div>
+                {company.hasPolicy ? (
+                  <span className="flex items-center gap-1 text-sm text-green-700 bg-green-50 px-2 py-1 rounded">
+                    <CheckCircle className="w-4 h-4" />
+                    Has Policy
+                  </span>
+                ) : (
+                  <span className="text-sm text-gray-500">No Policy</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Policy Application Options */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            How should drug testing policies be applied?
+          </h2>
+          {renderScenarioContent()}
+
+          {/* Action Buttons */}
+          <div className="flex gap-3 mt-6 pt-6 border-t border-gray-200">
+            <button className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors">
+              Save Configuration
+            </button>
+            <button className="px-6 py-2 bg-white text-gray-700 rounded-lg border border-gray-300 hover:bg-gray-50 font-medium transition-colors">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
